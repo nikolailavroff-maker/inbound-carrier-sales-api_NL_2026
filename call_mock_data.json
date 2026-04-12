@@ -1,0 +1,202 @@
+[
+  {
+    "call": {"call_id": "mock-001", "timestamp": "2026-04-10T08:12:00", "duration_seconds": 132},
+    "carrier": {"mc_number": "153563", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Chicago, IL", "destination": "Nashville, TN", "equipment_type": "dry van", "pickup_datetime": "2026-04-14T08:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-001", "loadboard_rate": 1850, "delivery_datetime": "2026-04-15T17:00:00", "weight": 42000, "commodity_type": "General Freight", "miles": 480, "notes": "No touch freight, dock to dock", "num_of_pieces": 24},
+    "negotiation": {"carrier_response": "accepted", "counter_offer_rate": null, "agreed_rate": 1850, "negotiation_rounds": 0, "discount_percentage": 0, "ceiling_rate": 2176.47, "outcome": "accepted_first_offer"},
+    "analysis": {"call_outcome": "booked", "carrier_sentiment": "positive"}
+  },
+  {
+    "call": {"call_id": "mock-002", "timestamp": "2026-04-10T09:45:00", "duration_seconds": 210},
+    "carrier": {"mc_number": "154408", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Dallas, TX", "destination": "Atlanta, GA", "equipment_type": "reefer", "pickup_datetime": "2026-04-15T07:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-002", "loadboard_rate": 3200, "delivery_datetime": "2026-04-16T12:00:00", "weight": 38000, "commodity_type": "Perishable Goods", "miles": 780, "notes": "Temperature controlled at 34F, tail lift required", "num_of_pieces": 33},
+    "negotiation": {"carrier_response": "countered", "counter_offer_rate": 3600, "agreed_rate": 3400, "negotiation_rounds": 2, "discount_percentage": 6.25, "ceiling_rate": 3764.71, "outcome": "negotiated_deal"},
+    "analysis": {"call_outcome": "booked", "carrier_sentiment": "neutral"}
+  },
+  {
+    "call": {"call_id": "mock-003", "timestamp": "2026-04-10T10:30:00", "duration_seconds": 85},
+    "carrier": {"mc_number": "000000", "fmcsa_status": "ineligible"},
+    "load_request": {"origin": null, "destination": null, "equipment_type": null, "pickup_datetime": null},
+    "load_match": {"load_found": null, "load_id": null, "loadboard_rate": null, "delivery_datetime": null, "weight": null, "commodity_type": null, "miles": null, "notes": null, "num_of_pieces": null},
+    "negotiation": {"carrier_response": null, "counter_offer_rate": null, "agreed_rate": null, "negotiation_rounds": null, "discount_percentage": null, "ceiling_rate": null, "outcome": "no_negotiation"},
+    "analysis": {"call_outcome": "carrier_ineligible", "carrier_sentiment": "neutral"}
+  },
+  {
+    "call": {"call_id": "mock-004", "timestamp": "2026-04-10T11:15:00", "duration_seconds": 175},
+    "carrier": {"mc_number": "133655", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Los Angeles, CA", "destination": "Phoenix, AZ", "equipment_type": "dry van", "pickup_datetime": "2026-04-14T09:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-003", "loadboard_rate": 1200, "delivery_datetime": "2026-04-14T17:00:00", "weight": 35000, "commodity_type": "Electronics", "miles": 370, "notes": "High value cargo, requires signed delivery", "num_of_pieces": 15},
+    "negotiation": {"carrier_response": "countered", "counter_offer_rate": 1500, "agreed_rate": 1300, "negotiation_rounds": 1, "discount_percentage": 8.33, "ceiling_rate": 1411.76, "outcome": "negotiated_deal"},
+    "analysis": {"call_outcome": "booked", "carrier_sentiment": "positive"}
+  },
+  {
+    "call": {"call_id": "mock-005", "timestamp": "2026-04-10T13:00:00", "duration_seconds": 195},
+    "carrier": {"mc_number": "107295", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Houston, TX", "destination": "Memphis, TN", "equipment_type": "flatbed", "pickup_datetime": "2026-04-16T06:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-004", "loadboard_rate": 2800, "delivery_datetime": "2026-04-17T14:00:00", "weight": 44000, "commodity_type": "Industrial Equipment", "miles": 560, "notes": "Oversized load, strapping required", "num_of_pieces": 4},
+    "negotiation": {"carrier_response": "countered", "counter_offer_rate": 3500, "agreed_rate": null, "negotiation_rounds": 3, "discount_percentage": null, "ceiling_rate": 3294.12, "outcome": "negotiated_no_deal"},
+    "analysis": {"call_outcome": "no_deal", "carrier_sentiment": "frustrated"}
+  },
+  {
+    "call": {"call_id": "mock-006", "timestamp": "2026-04-10T14:20:00", "duration_seconds": 110},
+    "carrier": {"mc_number": "218911", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Atlanta, GA", "destination": "Charlotte, NC", "equipment_type": "dry van", "pickup_datetime": "2026-04-15T08:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-005", "loadboard_rate": 950, "delivery_datetime": "2026-04-15T16:00:00", "weight": 36000, "commodity_type": "Automotive Parts", "miles": 245, "notes": "Just in time delivery, strict appointment", "num_of_pieces": 48},
+    "negotiation": {"carrier_response": "accepted", "counter_offer_rate": null, "agreed_rate": 950, "negotiation_rounds": 0, "discount_percentage": 0, "ceiling_rate": 1117.65, "outcome": "accepted_first_offer"},
+    "analysis": {"call_outcome": "booked", "carrier_sentiment": "positive"}
+  },
+  {
+    "call": {"call_id": "mock-007", "timestamp": "2026-04-10T15:05:00", "duration_seconds": 65},
+    "carrier": {"mc_number": "111111", "fmcsa_status": "ineligible"},
+    "load_request": {"origin": null, "destination": null, "equipment_type": null, "pickup_datetime": null},
+    "load_match": {"load_found": null, "load_id": null, "loadboard_rate": null, "delivery_datetime": null, "weight": null, "commodity_type": null, "miles": null, "notes": null, "num_of_pieces": null},
+    "negotiation": {"carrier_response": null, "counter_offer_rate": null, "agreed_rate": null, "negotiation_rounds": null, "discount_percentage": null, "ceiling_rate": null, "outcome": "no_negotiation"},
+    "analysis": {"call_outcome": "carrier_ineligible", "carrier_sentiment": "confused"}
+  },
+  {
+    "call": {"call_id": "mock-008", "timestamp": "2026-04-11T08:30:00", "duration_seconds": 155},
+    "carrier": {"mc_number": "123456", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Miami, FL", "destination": "Jacksonville, FL", "equipment_type": "reefer", "pickup_datetime": "2026-04-14T10:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-006", "loadboard_rate": 1100, "delivery_datetime": "2026-04-14T17:00:00", "weight": 40000, "commodity_type": "Fresh Produce", "miles": 340, "notes": "Temperature at 38F, priority delivery", "num_of_pieces": 40},
+    "negotiation": {"carrier_response": "countered", "counter_offer_rate": 1350, "agreed_rate": 1200, "negotiation_rounds": 2, "discount_percentage": 9.09, "ceiling_rate": 1294.12, "outcome": "negotiated_deal"},
+    "analysis": {"call_outcome": "booked", "carrier_sentiment": "neutral"}
+  },
+  {
+    "call": {"call_id": "mock-009", "timestamp": "2026-04-11T09:10:00", "duration_seconds": 140},
+    "carrier": {"mc_number": "153563", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Chicago, IL", "destination": "Detroit, MI", "equipment_type": "dry van", "pickup_datetime": "2026-04-17T07:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-007", "loadboard_rate": 1450, "delivery_datetime": "2026-04-17T15:00:00", "weight": 39000, "commodity_type": "Pharmaceutical", "miles": 280, "notes": "GDP compliant transport required", "num_of_pieces": 25},
+    "negotiation": {"carrier_response": "accepted", "counter_offer_rate": null, "agreed_rate": 1450, "negotiation_rounds": 0, "discount_percentage": 0, "ceiling_rate": 1705.88, "outcome": "accepted_first_offer"},
+    "analysis": {"call_outcome": "booked", "carrier_sentiment": "positive"}
+  },
+  {
+    "call": {"call_id": "mock-010", "timestamp": "2026-04-11T10:45:00", "duration_seconds": 45},
+    "carrier": {"mc_number": "999999", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Seattle, WA", "destination": "Denver, CO", "equipment_type": "reefer", "pickup_datetime": "2026-04-16T09:00:00"},
+    "load_match": {"load_found": "no", "load_id": null, "loadboard_rate": null, "delivery_datetime": null, "weight": null, "commodity_type": null, "miles": null, "notes": null, "num_of_pieces": null},
+    "negotiation": {"carrier_response": null, "counter_offer_rate": null, "agreed_rate": null, "negotiation_rounds": null, "discount_percentage": null, "ceiling_rate": null, "outcome": "no_negotiation"},
+    "analysis": {"call_outcome": "no_load_available", "carrier_sentiment": "neutral"}
+  },
+  {
+    "call": {"call_id": "mock-011", "timestamp": "2026-04-11T11:30:00", "duration_seconds": 180},
+    "carrier": {"mc_number": "107295", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Seattle, WA", "destination": "Portland, OR", "equipment_type": "flatbed", "pickup_datetime": "2026-04-16T09:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-008", "loadboard_rate": 850, "delivery_datetime": "2026-04-16T14:00:00", "weight": 41000, "commodity_type": "Lumber", "miles": 175, "notes": "Tarping required", "num_of_pieces": 30},
+    "negotiation": {"carrier_response": "countered", "counter_offer_rate": 1100, "agreed_rate": 950, "negotiation_rounds": 2, "discount_percentage": 11.76, "ceiling_rate": 1000.0, "outcome": "negotiated_deal"},
+    "analysis": {"call_outcome": "booked", "carrier_sentiment": "frustrated"}
+  },
+  {
+    "call": {"call_id": "mock-012", "timestamp": "2026-04-11T13:15:00", "duration_seconds": 125},
+    "carrier": {"mc_number": "154408", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Denver, CO", "destination": "Kansas City, MO", "equipment_type": "dry van", "pickup_datetime": "2026-04-18T08:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-009", "loadboard_rate": 1650, "delivery_datetime": "2026-04-18T18:00:00", "weight": 37000, "commodity_type": "Furniture", "miles": 600, "notes": "Fragile items, careful handling required", "num_of_pieces": 12},
+    "negotiation": {"carrier_response": "accepted", "counter_offer_rate": null, "agreed_rate": 1650, "negotiation_rounds": 0, "discount_percentage": 0, "ceiling_rate": 1941.18, "outcome": "accepted_first_offer"},
+    "analysis": {"call_outcome": "booked", "carrier_sentiment": "positive"}
+  },
+  {
+    "call": {"call_id": "mock-013", "timestamp": "2026-04-11T14:00:00", "duration_seconds": 35},
+    "carrier": {"mc_number": "555555", "fmcsa_status": "ineligible"},
+    "load_request": {"origin": null, "destination": null, "equipment_type": null, "pickup_datetime": null},
+    "load_match": {"load_found": null, "load_id": null, "loadboard_rate": null, "delivery_datetime": null, "weight": null, "commodity_type": null, "miles": null, "notes": null, "num_of_pieces": null},
+    "negotiation": {"carrier_response": null, "counter_offer_rate": null, "agreed_rate": null, "negotiation_rounds": null, "discount_percentage": null, "ceiling_rate": null, "outcome": "no_negotiation"},
+    "analysis": {"call_outcome": "carrier_ineligible", "carrier_sentiment": "aggressive"}
+  },
+  {
+    "call": {"call_id": "mock-014", "timestamp": "2026-04-11T15:30:00", "duration_seconds": 160},
+    "carrier": {"mc_number": "133655", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Nashville, TN", "destination": "Columbus, OH", "equipment_type": "dry van", "pickup_datetime": "2026-04-19T06:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-010", "loadboard_rate": 1350, "delivery_datetime": "2026-04-19T14:00:00", "weight": 38000, "commodity_type": "Consumer Electronics", "miles": 310, "notes": "High value, GPS tracking required", "num_of_pieces": 60},
+    "negotiation": {"carrier_response": "countered", "counter_offer_rate": 1600, "agreed_rate": 1450, "negotiation_rounds": 1, "discount_percentage": 7.41, "ceiling_rate": 1588.24, "outcome": "negotiated_deal"},
+    "analysis": {"call_outcome": "booked", "carrier_sentiment": "positive"}
+  },
+  {
+    "call": {"call_id": "mock-015", "timestamp": "2026-04-12T08:00:00", "duration_seconds": 50},
+    "carrier": {"mc_number": "218911", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Boston, MA", "destination": "Philadelphia, PA", "equipment_type": "reefer", "pickup_datetime": "2026-04-20T07:00:00"},
+    "load_match": {"load_found": "no", "load_id": null, "loadboard_rate": null, "delivery_datetime": null, "weight": null, "commodity_type": null, "miles": null, "notes": null, "num_of_pieces": null},
+    "negotiation": {"carrier_response": null, "counter_offer_rate": null, "agreed_rate": null, "negotiation_rounds": null, "discount_percentage": null, "ceiling_rate": null, "outcome": "no_negotiation"},
+    "analysis": {"call_outcome": "no_load_available", "carrier_sentiment": "neutral"}
+  },
+  {
+    "call": {"call_id": "mock-016", "timestamp": "2026-04-12T09:20:00", "duration_seconds": 190},
+    "carrier": {"mc_number": "123456", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Phoenix, AZ", "destination": "Las Vegas, NV", "equipment_type": "reefer", "pickup_datetime": "2026-04-20T11:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-011", "loadboard_rate": 900, "delivery_datetime": "2026-04-20T17:00:00", "weight": 35000, "commodity_type": "Dairy Products", "miles": 290, "notes": "Temperature at 34F, morning delivery preferred", "num_of_pieces": 28},
+    "negotiation": {"carrier_response": "countered", "counter_offer_rate": 1150, "agreed_rate": null, "negotiation_rounds": 3, "discount_percentage": null, "ceiling_rate": 1058.82, "outcome": "negotiated_no_deal"},
+    "analysis": {"call_outcome": "no_deal", "carrier_sentiment": "frustrated"}
+  },
+  {
+    "call": {"call_id": "mock-017", "timestamp": "2026-04-12T10:05:00", "duration_seconds": 115},
+    "carrier": {"mc_number": "153563", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Minneapolis, MN", "destination": "Chicago, IL", "equipment_type": "flatbed", "pickup_datetime": "2026-04-21T10:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-012", "loadboard_rate": 1550, "delivery_datetime": "2026-04-21T18:00:00", "weight": 43000, "commodity_type": "Steel Coils", "miles": 410, "notes": "Coil cradles required, strapping included", "num_of_pieces": 6},
+    "negotiation": {"carrier_response": "accepted", "counter_offer_rate": null, "agreed_rate": 1550, "negotiation_rounds": 0, "discount_percentage": 0, "ceiling_rate": 1823.53, "outcome": "accepted_first_offer"},
+    "analysis": {"call_outcome": "booked", "carrier_sentiment": "positive"}
+  },
+  {
+    "call": {"call_id": "mock-018", "timestamp": "2026-04-12T11:40:00", "duration_seconds": 30},
+    "carrier": {"mc_number": "107295", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Dallas, TX", "destination": "San Antonio, TX", "equipment_type": "dry van", "pickup_datetime": "2026-04-22T08:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-013", "loadboard_rate": 750, "delivery_datetime": "2026-04-22T13:00:00", "weight": 36000, "commodity_type": "Clothing and Textiles", "miles": 275, "notes": "No touch freight", "num_of_pieces": 50},
+    "negotiation": {"carrier_response": "declined", "counter_offer_rate": null, "agreed_rate": null, "negotiation_rounds": 0, "discount_percentage": null, "ceiling_rate": 882.35, "outcome": "no_negotiation"},
+    "analysis": {"call_outcome": "no_deal", "carrier_sentiment": "frustrated"}
+  },
+  {
+    "call": {"call_id": "mock-019", "timestamp": "2026-04-12T12:15:00", "duration_seconds": 170},
+    "carrier": {"mc_number": "218911", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Los Angeles, CA", "destination": "San Francisco, CA", "equipment_type": "reefer", "pickup_datetime": "2026-04-23T07:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-014", "loadboard_rate": 1800, "delivery_datetime": "2026-04-23T15:00:00", "weight": 40000, "commodity_type": "Seafood", "miles": 380, "notes": "Temperature at 32F, priority urgent delivery", "num_of_pieces": 35},
+    "negotiation": {"carrier_response": "countered", "counter_offer_rate": 2100, "agreed_rate": 1950, "negotiation_rounds": 2, "discount_percentage": 8.33, "ceiling_rate": 2117.65, "outcome": "negotiated_deal"},
+    "analysis": {"call_outcome": "booked", "carrier_sentiment": "neutral"}
+  },
+  {
+    "call": {"call_id": "mock-020", "timestamp": "2026-04-12T13:50:00", "duration_seconds": 145},
+    "carrier": {"mc_number": "154408", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "New York, NY", "destination": "Boston, MA", "equipment_type": "dry van", "pickup_datetime": "2026-04-24T06:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-015", "loadboard_rate": 1950, "delivery_datetime": "2026-04-24T12:00:00", "weight": 38000, "commodity_type": "Machine Parts", "miles": 215, "notes": "Factory shutdown dependent, must not be late", "num_of_pieces": 18},
+    "negotiation": {"carrier_response": "countered", "counter_offer_rate": 2300, "agreed_rate": 2100, "negotiation_rounds": 1, "discount_percentage": 7.69, "ceiling_rate": 2294.12, "outcome": "negotiated_deal"},
+    "analysis": {"call_outcome": "booked", "carrier_sentiment": "positive"}
+  },
+  {
+    "call": {"call_id": "mock-021", "timestamp": "2026-04-10T16:00:00", "duration_seconds": 25},
+    "carrier": {"mc_number": "133655", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Portland, OR", "destination": null, "equipment_type": "dry van", "pickup_datetime": null},
+    "load_match": {"load_found": null, "load_id": null, "loadboard_rate": null, "delivery_datetime": null, "weight": null, "commodity_type": null, "miles": null, "notes": null, "num_of_pieces": null},
+    "negotiation": {"carrier_response": null, "counter_offer_rate": null, "agreed_rate": null, "negotiation_rounds": null, "discount_percentage": null, "ceiling_rate": null, "outcome": null},
+    "analysis": {"call_outcome": "abandoned", "carrier_sentiment": "confused"}
+  },
+  {
+    "call": {"call_id": "mock-022", "timestamp": "2026-04-11T16:45:00", "duration_seconds": 20},
+    "carrier": {"mc_number": "999999", "fmcsa_status": "eligible"},
+    "load_request": {"origin": null, "destination": null, "equipment_type": null, "pickup_datetime": null},
+    "load_match": {"load_found": null, "load_id": null, "loadboard_rate": null, "delivery_datetime": null, "weight": null, "commodity_type": null, "miles": null, "notes": null, "num_of_pieces": null},
+    "negotiation": {"carrier_response": null, "counter_offer_rate": null, "agreed_rate": null, "negotiation_rounds": null, "discount_percentage": null, "ceiling_rate": null, "outcome": null},
+    "analysis": {"call_outcome": "abandoned", "carrier_sentiment": "neutral"}
+  },
+  {
+    "call": {"call_id": "mock-023", "timestamp": "2026-04-12T14:30:00", "duration_seconds": 200},
+    "carrier": {"mc_number": "123456", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Chicago, IL", "destination": "Nashville, TN", "equipment_type": "dry van", "pickup_datetime": "2026-04-14T08:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-001", "loadboard_rate": 1850, "delivery_datetime": "2026-04-15T17:00:00", "weight": 42000, "commodity_type": "General Freight", "miles": 480, "notes": "No touch freight, dock to dock", "num_of_pieces": 24},
+    "negotiation": {"carrier_response": "countered", "counter_offer_rate": 2200, "agreed_rate": 2000, "negotiation_rounds": 3, "discount_percentage": 8.11, "ceiling_rate": 2176.47, "outcome": "negotiated_deal"},
+    "analysis": {"call_outcome": "booked", "carrier_sentiment": "neutral"}
+  },
+  {
+    "call": {"call_id": "mock-024", "timestamp": "2026-04-12T15:10:00", "duration_seconds": 165},
+    "carrier": {"mc_number": "107295", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "Houston, TX", "destination": "Memphis, TN", "equipment_type": "flatbed", "pickup_datetime": "2026-04-16T06:00:00"},
+    "load_match": {"load_found": "yes", "load_id": "LD-004", "loadboard_rate": 2800, "delivery_datetime": "2026-04-17T14:00:00", "weight": 44000, "commodity_type": "Industrial Equipment", "miles": 560, "notes": "Oversized load, strapping required", "num_of_pieces": 4},
+    "negotiation": {"carrier_response": "countered", "counter_offer_rate": 3200, "agreed_rate": 3000, "negotiation_rounds": 1, "discount_percentage": 7.14, "ceiling_rate": 3294.12, "outcome": "negotiated_deal"},
+    "analysis": {"call_outcome": "booked", "carrier_sentiment": "positive"}
+  },
+  {
+    "call": {"call_id": "mock-025", "timestamp": "2026-04-12T16:00:00", "duration_seconds": 55},
+    "carrier": {"mc_number": "218911", "fmcsa_status": "eligible"},
+    "load_request": {"origin": "San Diego, CA", "destination": "Tucson, AZ", "equipment_type": "dry van", "pickup_datetime": "2026-04-20T09:00:00"},
+    "load_match": {"load_found": "no", "load_id": null, "loadboard_rate": null, "delivery_datetime": null, "weight": null, "commodity_type": null, "miles": null, "notes": null, "num_of_pieces": null},
+    "negotiation": {"carrier_response": null, "counter_offer_rate": null, "agreed_rate": null, "negotiation_rounds": null, "discount_percentage": null, "ceiling_rate": null, "outcome": "no_negotiation"},
+    "analysis": {"call_outcome": "no_load_available", "carrier_sentiment": "positive"}
+  }
+]
