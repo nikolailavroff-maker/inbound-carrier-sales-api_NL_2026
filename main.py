@@ -215,6 +215,21 @@ async def log_call(request: Request, x_api_key: str = Header(...)):
         return {"status": "logged", "total_calls": total}
     finally:
         db.close()
+
+
+@app.get("/calls")
+def get_calls(x_api_key: str = Header(...)):
+    verify_api_key(x_api_key)
+
+    db = SessionLocal()
+    try:
+        records = db.query(CallRecord).order_by(CallRecord.timestamp.desc()).all()
+        calls = [json.loads(r.data) for r in records]
+        return {"calls": calls, "total": len(calls)}
+    finally:
+        db.close()
+
+
 # ─────────────────────────────────────────
 # Seed Mock Data
 # ─────────────────────────────────────────
