@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 from typing import Optional, List
 from pydantic import BaseModel
 
+
 def clean_empty_strings(data):
     if isinstance(data, dict):
         return {k: clean_empty_strings(v) for k, v in data.items()}
@@ -16,6 +17,7 @@ def clean_empty_strings(data):
     elif data == "" or data == "null":
         return None
     return data
+
 
 app = FastAPI(title="Acme Logistics API")
 
@@ -30,9 +32,11 @@ app.add_middleware(
 # --- API Key Auth ---
 API_KEY = os.getenv("API_KEY", "acmelogistics-demo-key")
 
+
 def verify_api_key(x_api_key: str = Header(...)):
     if x_api_key != API_KEY:
         raise HTTPException(status_code=403, detail="Invalid API key")
+
 
 # --- Load data ---
 with open("loads.json") as f:
@@ -42,7 +46,6 @@ with open("loads.json") as f:
 DATABASE_URL = "postgresql://postgres:exGBBJPScTJohuzHLrRmPXiKlPeCByUs@metro.proxy.rlwy.net:42263/railway"
 
 engine = create_engine(DATABASE_URL)
-
 SessionLocal = sessionmaker(bind=engine)
 Base = declarative_base()
 
@@ -66,15 +69,18 @@ class CallInfo(BaseModel):
     timestamp: Optional[str] = None
     duration_seconds: Optional[int] = None
 
+
 class CarrierInfo(BaseModel):
     mc_number: Optional[str] = None
     fmcsa_status: Optional[str] = None
+
 
 class LoadRequest(BaseModel):
     origin: Optional[str] = None
     destination: Optional[str] = None
     equipment_type: Optional[str] = None
     pickup_datetime: Optional[str] = None
+
 
 class LoadMatch(BaseModel):
     load_found: Optional[str] = None
@@ -87,6 +93,7 @@ class LoadMatch(BaseModel):
     notes: Optional[str] = None
     num_of_pieces: Optional[int] = None
 
+
 class Negotiation(BaseModel):
     carrier_response: Optional[str] = None
     counter_offer_rate: Optional[float] = None
@@ -96,9 +103,11 @@ class Negotiation(BaseModel):
     ceiling_rate: Optional[float] = None
     outcome: Optional[str] = None
 
+
 class Analysis(BaseModel):
     call_outcome: Optional[str] = None
     carrier_sentiment: Optional[str] = None
+
 
 class CallLog(BaseModel):
     call: Optional[CallInfo] = None
@@ -230,16 +239,36 @@ def get_calls(x_api_key: str = Header(...)):
         db.close()
 
 
-# ─────────────────────────────────────────
-# Seed Mock Data
-# ─────────────────────────────────────────
-@app.post("/calls/seed")
-def seed_calls(calls: List[CallLog], x_api_key: str = Header(...)):
+@app.delete("/calls/clear")
+def clear_calls(x_api_key: str = Header(...)):
     verify_api_key(x_api_key)
 
     db = SessionLocal()
     try:
-        for call in calls:
+        db.query(CallRecord).delete()
+        db.commit()
+        return {"status": "cleared"}
+    finally:
+        db.close()
+
+
+# ─────────────────────────────────────────
+# Seed Mock Data
+# ─────────────────────────────────────────
+@app.post("/calls/seed")
+async def seed_calls(request: Request, x_api_key: str = Header(...)):
+    verify_api_key(x_api_key)
+
+    raw = await request.json()
+    cleaned = clean_empty_strings(raw)
+
+    if not isinstance(cleaned, list):
+        cleaned = [cleaned]
+
+    db = SessionLocal()
+    try:
+        for item in cleaned:
+            call = CallLog(**item)
             call_data = call.dict()
             call_id = None
             timestamp = datetime.utcnow()
@@ -261,9 +290,19 @@ def seed_calls(calls: List[CallLog], x_api_key: str = Header(...)):
 
         db.commit()
         total = db.query(CallRecord).count()
-        return {"status": "seeded", "calls_added": len(calls), "total_calls": total}
+        return {"status": "seeded", "calls_added": len(cleaned), "total_calls": total}
     finally:
         db.close()
+
+
+# ─────────────────────────────────────────
+# Debug
+# ─────────────────────────────────────────
+@app.post("/calls/debug")
+async def debug_call(request: Request, x_api_key: str = Header(...)):
+    verify_api_key(x_api_key)
+    body = await request.body()
+    return {"raw_body": body.decode("utf-8")}
 
 
 # ─────────────────────────────────────────
