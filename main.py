@@ -1,5 +1,6 @@
 from fastapi import FastAPI, HTTPException, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 from sqlalchemy import create_engine, Column, Integer, String, DateTime, Text
 from sqlalchemy.orm import sessionmaker, declarative_base
 import json
@@ -311,3 +312,13 @@ async def debug_call(request: Request, x_api_key: str = Header(...)):
 @app.get("/health")
 def health():
     return {"status": "ok", "service": "Acme Logistics API"}
+
+
+# ─────────────────────────────────────────
+# Dashboard
+# ─────────────────────────────────────────
+@app.get("/", response_class=HTMLResponse)
+def dashboard():
+    with open("dashboard.html") as f:
+        return f.read()
+

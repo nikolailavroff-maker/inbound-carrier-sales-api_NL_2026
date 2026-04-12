@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Acme Logistics — Carrier Sales Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0b0e11;--surface:#131720;--surface2:#1a2030;--border:#1e2a3a;
+--text:#e8edf3;--muted:#7a8ba5;--dim:#4a5568;
+--green:#22c55e;--green-bg:rgba(34,197,94,.1);
+--blue:#3b82f6;--blue-bg:rgba(59,130,246,.1);
+--amber:#f59e0b;--amber-bg:rgba(245,158,11,.1);
+--red:#ef4444;--red-bg:rgba(239,68,68,.1);
+--coral:#f97316;--coral-bg:rgba(249,115,22,.1);
+--purple:#a855f7;--purple-bg:rgba(168,85,247,.1);
+--cyan:#06b6d4;
+--font:'DM Sans',system-ui,sans-serif;
+--mono:'JetBrains Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;padding:0}
+.dash{max-width:1280px;margin:0 auto;padding:2rem 1.5rem}
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:1px solid var(--border)}
+.logo-group{display:flex;align-items:center;gap:14px}
+.logo{width:42px;height:42px;border-radius:10px;background:linear-gradient(135deg,#22c55e,#06b6d4);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#0b0e11}
+.brand h1{font-size:20px;font-weight:700;letter-spacing:-.3px}
+.brand p{font-size:13px;color:var(--muted);margin-top:2px}
+.live-dot{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);font-family:var(--mono)}
+.live-dot::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:1.5rem}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+.kpi-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.kpi-val{font-size:28px;font-weight:700;font-family:var(--mono);letter-spacing:-1px}
+.kpi-sub{font-size:12px;color:var(--muted);margin-top:4px}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:1.5rem}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem}
+.chart-title{font-size:14px;font-weight:500;margin-bottom:12px;color:var(--muted)}
+.chart-wrap{position:relative;height:240px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:11px;color:var(--muted)}
+.legend-item{display:flex;align-items:center;gap:5px}
+.legend-dot{width:10px;height:10px;border-radius:3px}
+.full-width{grid-column:1/-1}
+.table-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-bottom:1.5rem}
+.table-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.table-title{font-size:14px;font-weight:500;color:var(--muted)}
+.table-count{font-size:12px;color:var(--dim);font-family:var(--mono)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;padding:10px 8px;color:var(--dim);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border)}
+tbody td{padding:10px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--surface2)}
+.badge{padding:3px 10px;border-radius:6px;font-size:11px;font-weight:500;font-family:var(--mono);white-space:nowrap}
+.badge-booked{background:var(--green-bg);color:var(--green)}
+.badge-no_deal{background:var(--coral-bg);color:var(--coral)}
+.badge-carrier_ineligible{background:var(--red-bg);color:var(--red)}
+.badge-no_load_available{background:var(--blue-bg);color:var(--blue)}
+.badge-abandoned{background:var(--purple-bg);color:var(--purple)}
+.badge-positive{background:var(--green-bg);color:var(--green)}
+.badge-neutral{background:var(--blue-bg);color:var(--blue)}
+.badge-frustrated{background:var(--amber-bg);color:var(--amber)}
+.badge-aggressive{background:var(--red-bg);color:var(--red)}
+.badge-confused{background:var(--purple-bg);color:var(--purple)}
+.td-right{text-align:right;font-family:var(--mono)}
+.footer{text-align:center;padding:1rem;font-size:11px;color:var(--dim)}
+.loading{display:flex;align-items:center;justify-content:center;height:60vh;font-size:16px;color:var(--muted)}
+@media(max-width:768px){
+.kpis{grid-template-columns:repeat(2,1fr)}
+.charts{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="dash" id="app">
+<div class="loading" id="loading">Loading dashboard...</div>
+</div>
+<script>
+const API_URL = window.location.origin;
+const API_KEY = 'acmelogistics-demo-key';
+const REFRESH_INTERVAL = 30000;
+
+const CHART_COLORS = {
+  green:'#22c55e', blue:'#3b82f6', amber:'#f59e0b',
+  red:'#ef4444', coral:'#f97316', purple:'#a855f7',
+  cyan:'#06b6d4', gray:'#4a5568'
+};
+const GRID = 'rgba(255,255,255,.06)';
+const TICK = 'rgba(255,255,255,.35)';
+
+let charts = {};
+
+async function fetchCalls() {
+  const res = await fetch(`${API_URL}/calls`, { headers: { 'x-api-key': API_KEY } });
+  const data = await res.json();
+  return data.calls || [];
+}
+
+function computeMetrics(calls) {
+  const total = calls.length;
+  const outcomes = {};
+  const sentiments = {};
+  const negOutcomes = {};
+  const rateData = [];
+  const dailyVolume = {};
+  let totalAgreed = 0, agreedCount = 0, totalDiscount = 0, discountCount = 0;
+  let totalRounds = 0, roundsCount = 0, totalDuration = 0;
+  let automatedCount = 0;
+
+  calls.forEach(c => {
+    const outcome = c.analysis?.call_outcome || 'unknown';
+    outcomes[outcome] = (outcomes[outcome] || 0) + 1;
+
+    const sentiment = c.analysis?.carrier_sentiment || 'unknown';
+    sentiments[sentiment] = (sentiments[sentiment] || 0) + 1;
+
+    const negOutcome = c.negotiation?.outcome || 'no_negotiation';
+    negOutcomes[negOutcome] = (negOutcomes[negOutcome] || 0) + 1;
+
+    if (outcome !== 'abandoned') automatedCount++;
+
+    if (c.negotiation?.agreed_rate && c.load_match?.loadboard_rate) {
+      totalAgreed += c.negotiation.agreed_rate;
+      agreedCount++;
+      rateData.push({ offered: c.load_match.loadboard_rate, agreed: c.negotiation.agreed_rate });
+      const disc = ((c.negotiation.agreed_rate - c.load_match.loadboard_rate) / c.load_match.loadboard_rate) * 100;
+      totalDiscount += disc;
+      discountCount++;
+    }
+
+    if (c.negotiation?.negotiation_rounds != null) {
+      totalRounds += c.negotiation.negotiation_rounds;
+      roundsCount++;
+    }
+
+    if (c.call?.duration_seconds) totalDuration += c.call.duration_seconds;
+
+    if (c.call?.timestamp) {
+      let d;
+      if (c.call.timestamp.includes('T') || c.call.timestamp.includes('-')) {
+        d = new Date(c.call.timestamp);
+      } else {
+        d = new Date(parseInt(c.call.timestamp) * 1000);
+      }
+      const key = d.toISOString().split('T')[0];
+      dailyVolume[key] = (dailyVolume[key] || 0) + 1;
+    }
+  });
+
+  const bookingRate = total ? Math.round((outcomes['booked'] || 0) / total * 100) : 0;
+  const automationRate = total ? Math.round(automatedCount / total * 100) : 0;
+  const avgDiscount = discountCount ? (totalDiscount / discountCount).toFixed(1) : '0';
+  const avgDuration = total ? Math.round(totalDuration / total) : 0;
+  const avgRounds = roundsCount ? (totalRounds / roundsCount).toFixed(1) : '0';
+
+  return { total, outcomes, sentiments, negOutcomes, rateData, dailyVolume, bookingRate, automationRate, avgDiscount, avgDuration, avgRounds };
+}
+
+function cityCode(city) {
+  if (!city) return '—';
+  const map = {
+    'chicago':'CHI','nashville':'NSH','dallas':'DAL','atlanta':'ATL',
+    'los angeles':'LAX','phoenix':'PHX','houston':'HOU','memphis':'MEM',
+    'miami':'MIA','jacksonville':'JAX','detroit':'DET','seattle':'SEA',
+    'portland':'PDX','denver':'DEN','kansas city':'KC','minneapolis':'MSP',
+    'columbus':'CMH','las vegas':'LAS','san antonio':'SAT','san francisco':'SFO',
+    'new york':'NYC','boston':'BOS','charlotte':'CLT','san diego':'SAN','tucson':'TUS'
+  };
+  const lower = city.toLowerCase().split(',')[0].trim();
+  return map[lower] || city.split(',')[0].trim().substring(0,3).toUpperCase();
+}
+
+function formatRate(v) {
+  if (v == null) return '—';
+  return '$' + Math.round(v).toLocaleString();
+}
+
+function render(calls) {
+  const m = computeMetrics(calls);
+  const app = document.getElementById('app');
+
+  app.innerHTML = `
+    <div class="header">
+      <div class="logo-group">
+        <div class="logo">A</div>
+        <div class="brand">
+          <h1>Acme Logistics</h1>
+          <p>Inbound carrier sales dashboard</p>
+        </div>
+      </div>
+      <div class="live-dot">Live · refreshes every 30s</div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">Total calls</div>
+        <div class="kpi-val">${m.total}</div>
+        <div class="kpi-sub">All time</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Booking rate</div>
+        <div class="kpi-val" style="color:var(--green)">${m.bookingRate}%</div>
+        <div class="kpi-sub">${m.outcomes['booked']||0} loads booked</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Automation rate</div>
+        <div class="kpi-val" style="color:var(--cyan)">${m.automationRate}%</div>
+        <div class="kpi-sub">Handled without human</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Avg. premium</div>
+        <div class="kpi-val">${m.avgDiscount}%</div>
+        <div class="kpi-sub">Above loadboard rate</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Avg. duration</div>
+        <div class="kpi-val">${m.avgDuration}s</div>
+        <div class="kpi-sub">${m.avgRounds} avg rounds</div>
+      </div>
+    </div>
+
+    <div class="charts">
+      <div class="chart-card">
+        <div class="chart-title">Call outcomes</div>
+        <div class="chart-wrap"><canvas id="outcomeChart"></canvas></div>
+        <div class="legend" id="outcomeLegend"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Carrier sentiment</div>
+        <div class="chart-wrap"><canvas id="sentimentChart"></canvas></div>
+        <div class="legend" id="sentimentLegend"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Negotiation outcomes</div>
+        <div class="chart-wrap"><canvas id="negChart"></canvas></div>
+        <div class="legend" id="negLegend"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Rate analysis — offered vs agreed</div>
+        <div class="chart-wrap"><canvas id="rateChart"></canvas></div>
+        <div class="legend">
+          <div class="legend-item"><span class="legend-dot" style="background:${CHART_COLORS.blue}"></span>Agreed rate</div>
+          <div class="legend-item"><span class="legend-dot" style="background:${CHART_COLORS.gray};height:2px;border-radius:0"></span>Breakeven</div>
+        </div>
+      </div>
+      <div class="chart-card full-width">
+        <div class="chart-title">Call volume by day</div>
+        <div class="chart-wrap" style="height:180px"><canvas id="volumeChart"></canvas></div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <div class="table-header">
+        <div class="table-title">Recent calls</div>
+        <div class="table-count">${calls.length} records</div>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>MC #</th>
+              <th>Load</th>
+              <th>Lane</th>
+              <th>Equipment</th>
+              <th style="text-align:right">Offered</th>
+              <th style="text-align:right">Agreed</th>
+              <th>Rounds</th>
+              <th>Outcome</th>
+              <th>Sentiment</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${calls.slice(0, 20).map(c => `
+              <tr>
+                <td style="font-family:var(--mono);font-size:12px">${c.carrier?.mc_number || '—'}</td>
+                <td style="font-family:var(--mono);font-size:12px">${c.load_match?.load_id || '—'}</td>
+                <td>${c.load_request?.origin ? cityCode(c.load_request.origin) + ' → ' + cityCode(c.load_request.destination) : '—'}</td>
+                <td>${c.load_request?.equipment_type || '—'}</td>
+                <td class="td-right">${formatRate(c.load_match?.loadboard_rate)}</td>
+                <td class="td-right">${formatRate(c.negotiation?.agreed_rate)}</td>
+                <td style="text-align:center;font-family:var(--mono)">${c.negotiation?.negotiation_rounds != null ? c.negotiation.negotiation_rounds : '—'}</td>
+                <td><span class="badge badge-${c.analysis?.call_outcome || 'unknown'}">${c.analysis?.call_outcome || '—'}</span></td>
+                <td><span class="badge badge-${c.analysis?.carrier_sentiment || 'unknown'}">${c.analysis?.carrier_sentiment || '—'}</span></td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footer">Acme Logistics · Powered by HappyRobot · Auto-refreshes every 30 seconds</div>
+  `;
+
+  renderCharts(m);
+}
+
+function makeLegend(containerId, labels, colors, values) {
+  const total = values.reduce((a,b) => a+b, 0);
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = labels.map((l, i) => {
+    const pct = total ? Math.round(values[i] / total * 100) : 0;
+    return `<div class="legend-item"><span class="legend-dot" style="background:${colors[i]}"></span>${l} ${pct}%</div>`;
+  }).join('');
+}
+
+function renderCharts(m) {
+  Object.values(charts).forEach(c => c.destroy());
+  charts = {};
+
+  const outcomeOrder = ['booked','no_deal','carrier_ineligible','no_load_available','abandoned'];
+  const outcomeColors = [CHART_COLORS.green, CHART_COLORS.coral, CHART_COLORS.red, CHART_COLORS.blue, CHART_COLORS.purple];
+  const outcomeLabels = ['Booked','No deal','Ineligible','No load','Abandoned'];
+  const outcomeValues = outcomeOrder.map(k => m.outcomes[k] || 0);
+
+  charts.outcome = new Chart(document.getElementById('outcomeChart'), {
+    type: 'doughnut',
+    data: { labels: outcomeLabels, datasets: [{ data: outcomeValues, backgroundColor: outcomeColors, borderWidth: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false } } }
+  });
+  makeLegend('outcomeLegend', outcomeLabels, outcomeColors, outcomeValues);
+
+  const sentOrder = ['positive','neutral','frustrated','aggressive','confused'];
+  const sentColors = [CHART_COLORS.green, CHART_COLORS.blue, CHART_COLORS.amber, CHART_COLORS.red, CHART_COLORS.purple];
+  const sentLabels = ['Positive','Neutral','Frustrated','Aggressive','Confused'];
+  const sentValues = sentOrder.map(k => m.sentiments[k] || 0);
+
+  charts.sentiment = new Chart(document.getElementById('sentimentChart'), {
+    type: 'bar',
+    data: { labels: sentLabels, datasets: [{ data: sentValues, backgroundColor: sentColors, borderRadius: 6, borderSkipped: false }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, indexAxis: 'y',
+      plugins: { legend: { display: false } },
+      scales: { x: { grid: { color: GRID }, ticks: { color: TICK } }, y: { grid: { display: false }, ticks: { color: TICK, font: { size: 12 } } } }
+    }
+  });
+  makeLegend('sentimentLegend', sentLabels, sentColors, sentValues);
+
+  const negOrder = ['accepted_first_offer','negotiated_deal','negotiated_no_deal','no_negotiation'];
+  const negColors = [CHART_COLORS.green, CHART_COLORS.blue, CHART_COLORS.coral, CHART_COLORS.gray];
+  const negLabels = ['First offer','Negotiated deal','No deal','No negotiation'];
+  const negValues = negOrder.map(k => m.negOutcomes[k] || 0);
+
+  charts.neg = new Chart(document.getElementById('negChart'), {
+    type: 'doughnut',
+    data: { labels: negLabels, datasets: [{ data: negValues, backgroundColor: negColors, borderWidth: 0 }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: '65%', plugins: { legend: { display: false } } }
+  });
+  makeLegend('negLegend', negLabels, negColors, negValues);
+
+  if (m.rateData.length > 0) {
+    const minRate = Math.min(...m.rateData.map(d => Math.min(d.offered, d.agreed))) * 0.85;
+    const maxRate = Math.max(...m.rateData.map(d => Math.max(d.offered, d.agreed))) * 1.1;
+    charts.rate = new Chart(document.getElementById('rateChart'), {
+      type: 'scatter',
+      data: {
+        datasets: [
+          { label: 'Agreed rate', data: m.rateData.map(d => ({ x: d.offered, y: d.agreed })), backgroundColor: CHART_COLORS.blue, pointRadius: 6, pointHoverRadius: 8 },
+          { label: 'Breakeven', data: [{ x: minRate, y: minRate }, { x: maxRate, y: maxRate }], type: 'line', borderColor: CHART_COLORS.gray, borderDash: [4, 4], borderWidth: 1, pointRadius: 0, fill: false }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { title: { display: true, text: 'Loadboard rate ($)', color: TICK, font: { size: 11 } }, grid: { color: GRID }, ticks: { color: TICK, callback: v => '$' + v.toLocaleString() }, min: minRate, max: maxRate },
+          y: { title: { display: true, text: 'Agreed rate ($)', color: TICK, font: { size: 11 } }, grid: { color: GRID }, ticks: { color: TICK, callback: v => '$' + v.toLocaleString() }, min: minRate, max: maxRate }
+        }
+      }
+    });
+  }
+
+  const sortedDays = Object.keys(m.dailyVolume).sort();
+  const dayLabels = sortedDays.map(d => {
+    const dt = new Date(d + 'T00:00:00');
+    return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  });
+  const dayValues = sortedDays.map(d => m.dailyVolume[d]);
+
+  charts.volume = new Chart(document.getElementById('volumeChart'), {
+    type: 'bar',
+    data: { labels: dayLabels, datasets: [{ data: dayValues, backgroundColor: CHART_COLORS.blue, borderRadius: 6, borderSkipped: false }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: TICK, font: { size: 11 } } },
+        y: { grid: { color: GRID }, ticks: { color: TICK, stepSize: 1 }, beginAtZero: true }
+      }
+    }
+  });
+}
+
+async function init() {
+  try {
+    const calls = await fetchCalls();
+    render(calls);
+  } catch (e) {
+    document.getElementById('app').innerHTML = `<div class="loading">Error loading data. Check API connection.</div>`;
+    console.error(e);
+  }
+}
+
+init();
+setInterval(async () => {
+  try {
+    const calls = await fetchCalls();
+    render(calls);
+  } catch (e) { console.error('Refresh failed:', e); }
+}, REFRESH_INTERVAL);
+</script>
+</body>
+</html>
