@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException, Header
+from fastapi import FastAPI, HTTPException, Header, Request
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import create_engine, Column, Integer, String, DateTime, Text
 from sqlalchemy.orm import sessionmaker, declarative_base
@@ -7,6 +7,15 @@ import os
 from datetime import datetime, timedelta
 from typing import Optional, List
 from pydantic import BaseModel
+
+def clean_empty_strings(data):
+    if isinstance(data, dict):
+        return {k: clean_empty_strings(v) for k, v in data.items()}
+    elif isinstance(data, list):
+        return [clean_empty_strings(i) for i in data]
+    elif data == "" or data == "null":
+        return None
+    return data
 
 app = FastAPI(title="Acme Logistics API")
 
@@ -174,10 +183,14 @@ def search_loads(
 # Call Logging
 # ─────────────────────────────────────────
 @app.post("/calls/log")
-def log_call(call: CallLog, x_api_key: str = Header(...)):
+async def log_call(request: Request, x_api_key: str = Header(...)):
     verify_api_key(x_api_key)
 
+    raw = await request.json()
+    cleaned = clean_empty_strings(raw)
+    call = CallLog(**cleaned)
     call_data = call.dict()
+
     call_id = None
     timestamp = datetime.utcnow()
 
@@ -202,21 +215,6 @@ def log_call(call: CallLog, x_api_key: str = Header(...)):
         return {"status": "logged", "total_calls": total}
     finally:
         db.close()
-
-
-@app.get("/calls")
-def get_calls(x_api_key: str = Header(...)):
-    verify_api_key(x_api_key)
-
-    db = SessionLocal()
-    try:
-        records = db.query(CallRecord).order_by(CallRecord.timestamp.desc()).all()
-        calls = [json.loads(r.data) for r in records]
-        return {"calls": calls, "total": len(calls)}
-    finally:
-        db.close()
-
-
 # ─────────────────────────────────────────
 # Seed Mock Data
 # ─────────────────────────────────────────
