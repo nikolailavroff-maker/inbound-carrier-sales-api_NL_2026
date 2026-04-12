@@ -30,24 +30,10 @@ with open("loads.json") as f:
     LOADS = json.load(f)
 
 # --- Database setup ---
-DATABASE_URL = (
-    os.getenv("DATABASE_URL", "") or
-    os.getenv("DATABASE_PUBLIC_URL", "") or
-    os.getenv("DB_URL", "")
-).strip()
-
-if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
-
-import sys
-print(f"[startup] DB URL length: {len(DATABASE_URL)}", flush=True)
-print(f"[startup] DB URL prefix: {DATABASE_URL[:25]}...", flush=True)
-
-if not DATABASE_URL:
-    print("[startup] FATAL: No database URL found!", flush=True)
-    sys.exit(1)
+DATABASE_URL = "postgresql://postgres:exGBBJPScTJohuzHLrRmPXiKlPeCByUs@metro.proxy.rlwy.net:42263/railway"
 
 engine = create_engine(DATABASE_URL)
+
 SessionLocal = sessionmaker(bind=engine)
 Base = declarative_base()
 
