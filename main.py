@@ -1,9 +1,11 @@
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import create_engine, Column, Integer, String, DateTime, Text
+from sqlalchemy.orm import sessionmaker, declarative_base
 import json
 import os
 from datetime import datetime, timedelta
-from typing import Optional
+from typing import Optional, List
 from pydantic import BaseModel
 
 app = FastAPI(title="Acme Logistics API")
@@ -27,8 +29,76 @@ def verify_api_key(x_api_key: str = Header(...)):
 with open("loads.json") as f:
     LOADS = json.load(f)
 
-# --- Call log storage (in memory for demo) ---
-call_logs = []
+# --- Database setup ---
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+engine = create_engine(DATABASE_URL)
+SessionLocal = sessionmaker(bind=engine)
+Base = declarative_base()
+
+
+class CallRecord(Base):
+    __tablename__ = "calls"
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    call_id = Column(String, nullable=True)
+    timestamp = Column(DateTime, default=datetime.utcnow)
+    data = Column(Text, nullable=False)
+
+
+Base.metadata.create_all(bind=engine)
+
+
+# ─────────────────────────────────────────
+# Pydantic Models — Nested Call Structure
+# ─────────────────────────────────────────
+class CallInfo(BaseModel):
+    call_id: Optional[str] = None
+    timestamp: Optional[str] = None
+    duration_seconds: Optional[int] = None
+
+class CarrierInfo(BaseModel):
+    mc_number: Optional[str] = None
+    fmcsa_status: Optional[str] = None
+
+class LoadRequest(BaseModel):
+    origin: Optional[str] = None
+    destination: Optional[str] = None
+    equipment_type: Optional[str] = None
+    pickup_datetime: Optional[str] = None
+
+class LoadMatch(BaseModel):
+    load_found: Optional[str] = None
+    load_id: Optional[str] = None
+    loadboard_rate: Optional[float] = None
+    delivery_datetime: Optional[str] = None
+    weight: Optional[float] = None
+    commodity_type: Optional[str] = None
+    miles: Optional[float] = None
+    notes: Optional[str] = None
+    num_of_pieces: Optional[int] = None
+
+class Negotiation(BaseModel):
+    carrier_response: Optional[str] = None
+    counter_offer_rate: Optional[float] = None
+    agreed_rate: Optional[float] = None
+    negotiation_rounds: Optional[int] = None
+    discount_percentage: Optional[float] = None
+    ceiling_rate: Optional[float] = None
+    outcome: Optional[str] = None
+
+class Analysis(BaseModel):
+    call_outcome: Optional[str] = None
+    carrier_sentiment: Optional[str] = None
+
+class CallLog(BaseModel):
+    call: Optional[CallInfo] = None
+    carrier: Optional[CarrierInfo] = None
+    load_request: Optional[LoadRequest] = None
+    load_match: Optional[LoadMatch] = None
+    negotiation: Optional[Negotiation] = None
+    analysis: Optional[Analysis] = None
 
 
 # ─────────────────────────────────────────
@@ -46,7 +116,6 @@ def search_loads(
 
     results = LOADS
 
-    # Filter by origin — match on city name
     if origin:
         origin_city = origin.lower().split(",")[0].strip()
         results = [
@@ -54,14 +123,12 @@ def search_loads(
             if origin_city in l["origin"].lower()
         ]
 
-    # Filter by equipment type
     if equipment_type:
         results = [
             l for l in results
             if equipment_type.lower() in l["equipment_type"].lower()
         ]
 
-    # Filter by destination — soft match, fallback to origin+equipment if no results
     if destination and destination.lower() not in ["unknown", "open", ""]:
         destination_city = destination.lower().split(",")[0].strip()
         dest_results = [
@@ -71,7 +138,6 @@ def search_loads(
         if dest_results:
             results = dest_results
 
-    # Filter by pickup datetime — load must be within 48 hours of carrier availability
     if pickup_datetime and pickup_datetime not in ["unknown", ""]:
         try:
             requested_dt = None
@@ -108,35 +174,84 @@ def search_loads(
 # ─────────────────────────────────────────
 # Call Logging
 # ─────────────────────────────────────────
-class CallLog(BaseModel):
-    call_id: Optional[str] = None
-    mc_number: Optional[str] = None
-    load_id: Optional[str] = None
-    carrier_name: Optional[str] = None
-    agreed_rate: Optional[float] = None
-    loadboard_rate: Optional[float] = None
-    call_outcome: Optional[str] = None
-    negotiation_outcome: Optional[str] = None
-    carrier_sentiment: Optional[str] = None
-    load_match_quality: Optional[str] = None
-    negotiation_rounds: Optional[int] = None
-    call_duration_seconds: Optional[int] = None
-    timestamp: Optional[str] = None
-
 @app.post("/calls/log")
 def log_call(call: CallLog, x_api_key: str = Header(...)):
     verify_api_key(x_api_key)
 
-    log = call.dict()
-    log["timestamp"] = log.get("timestamp") or datetime.utcnow().isoformat()
-    call_logs.append(log)
+    call_data = call.dict()
+    call_id = None
+    timestamp = datetime.utcnow()
 
-    return {"status": "logged", "total_calls": len(call_logs)}
+    if call_data.get("call") and call_data["call"].get("call_id"):
+        call_id = call_data["call"]["call_id"]
+    if call_data.get("call") and call_data["call"].get("timestamp"):
+        try:
+            timestamp = datetime.fromisoformat(call_data["call"]["timestamp"])
+        except Exception:
+            pass
+
+    db = SessionLocal()
+    try:
+        record = CallRecord(
+            call_id=call_id,
+            timestamp=timestamp,
+            data=json.dumps(call_data)
+        )
+        db.add(record)
+        db.commit()
+        total = db.query(CallRecord).count()
+        return {"status": "logged", "total_calls": total}
+    finally:
+        db.close()
+
 
 @app.get("/calls")
 def get_calls(x_api_key: str = Header(...)):
     verify_api_key(x_api_key)
-    return {"calls": call_logs, "total": len(call_logs)}
+
+    db = SessionLocal()
+    try:
+        records = db.query(CallRecord).order_by(CallRecord.timestamp.desc()).all()
+        calls = [json.loads(r.data) for r in records]
+        return {"calls": calls, "total": len(calls)}
+    finally:
+        db.close()
+
+
+# ─────────────────────────────────────────
+# Seed Mock Data
+# ─────────────────────────────────────────
+@app.post("/calls/seed")
+def seed_calls(calls: List[CallLog], x_api_key: str = Header(...)):
+    verify_api_key(x_api_key)
+
+    db = SessionLocal()
+    try:
+        for call in calls:
+            call_data = call.dict()
+            call_id = None
+            timestamp = datetime.utcnow()
+
+            if call_data.get("call") and call_data["call"].get("call_id"):
+                call_id = call_data["call"]["call_id"]
+            if call_data.get("call") and call_data["call"].get("timestamp"):
+                try:
+                    timestamp = datetime.fromisoformat(call_data["call"]["timestamp"])
+                except Exception:
+                    pass
+
+            record = CallRecord(
+                call_id=call_id,
+                timestamp=timestamp,
+                data=json.dumps(call_data)
+            )
+            db.add(record)
+
+        db.commit()
+        total = db.query(CallRecord).count()
+        return {"status": "seeded", "calls_added": len(calls), "total_calls": total}
+    finally:
+        db.close()
 
 
 # ─────────────────────────────────────────
