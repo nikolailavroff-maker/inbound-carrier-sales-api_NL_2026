@@ -44,7 +44,14 @@ with open("loads.json") as f:
     LOADS = json.load(f)
 
 # --- Database setup ---
-DATABASE_URL = "postgresql://postgres:exGBBJPScTJohuzHLrRmPXiKlPeCByUs@metro.proxy.rlwy.net:42263/railway"
+DATABASE_URL = os.getenv("DATABASE_PUBLIC_URL", "").strip()
+if DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+
+if not DATABASE_URL:
+    print("[startup] WARNING: DATABASE_URL is empty!", flush=True)
+else:
+    print(f"[startup] DATABASE_URL loaded, length: {len(DATABASE_URL)}", flush=True)
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=engine)
